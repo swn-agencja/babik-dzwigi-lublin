@@ -2,11 +2,12 @@ import { Routes, Route } from 'react-router-dom'
 
 // Babik Dźwigi — usługi dźwigowe, Lublin (ul. Ignacego Czumy 13/1).
 // Industrial single-pager: hazard yellow / coal black / white.
-// TODO(lead): podmienić PHONE na prawdziwy numer i wgrać realne zdjęcia
-// realizacji do public/images (Google Maps zablokował scraping).
-const PHONE = '+48 500 600 700'
-const PHONE_HREF = 'tel:+48500600700'
+const PHONE = '509 716 265'
+const PHONE_HREF = 'tel:+48509716265'
+const PHONE2 = '604 415 763'
+const PHONE2_HREF = 'tel:+48604415763'
 const ADDRESS = 'ul. Ignacego Czumy 13/1, 20-153 Lublin'
+const img = (f) => `${import.meta.env.BASE_URL}images/${f}`
 
 function CraneMark({ className = '' }) {
   return (
@@ -115,9 +116,14 @@ function Hero() {
             ))}
           </dl>
         </div>
-        <div className="relative flex justify-center">
-          <div className="absolute -inset-4 rounded-full bg-hazard/10 blur-2xl" />
-          <CraneMark className="relative h-64 w-64 text-hazard md:h-80 md:w-80" />
+        <div className="relative">
+          <div className="absolute -inset-3 bg-hazardStripe opacity-70" />
+          <img
+            src={img('montaz-domu.jpg')}
+            alt="Dźwig Babik podnosi prefabrykowaną ścianę na budowie domu"
+            className="relative aspect-[4/5] w-full rounded-sm object-cover shadow-2xl"
+            loading="eager"
+          />
         </div>
       </div>
       <Hazard />
@@ -192,30 +198,34 @@ function Why() {
 }
 
 function Gallery() {
-  // Placeholder kafle — podmienić na zdjęcia realizacji z public/images.
-  const tiles = ['Montaż konstrukcji', 'Rozładunek HDS', 'Praca na wysokości', 'Obsługa budowy']
+  const tiles = [
+    ['montaz-domu.jpg', 'Montaż prefabrykatów', 'Stawianie ścian domu z gotowych elementów.'],
+    ['sklad-drewna.jpg', 'Praca na składzie', 'Rozładunek i przenoszenie ciężkich elementów.'],
+    ['dzwig.jpg', 'Nasz dźwig', 'Sprawny sprzęt gotowy do wyjazdu.'],
+  ]
   return (
     <section id="realizacje" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
       <SectionHead kicker="Z placu" title="Realizacje" />
-      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {tiles.map((label) => (
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {tiles.map(([file, label, desc]) => (
           <figure
-            key={label}
+            key={file}
             className="group relative aspect-[4/5] overflow-hidden rounded-md border border-white/10 bg-[#181818]"
           >
-            <div className="absolute inset-0 flex items-center justify-center">
-              <CraneMark className="h-20 w-20 text-white/10 transition group-hover:text-hazard/40" />
-            </div>
-            <div className="absolute inset-x-0 top-0 h-2 bg-hazardStripe opacity-60" />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink to-transparent p-4 font-head text-sm uppercase tracking-wide">
-              {label}
+            <img
+              src={img(file)}
+              alt={label}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-x-0 top-0 h-2 bg-hazardStripe opacity-80" />
+            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/70 to-transparent p-4">
+              <p className="font-head text-base font-semibold uppercase tracking-wide">{label}</p>
+              <p className="mt-1 text-sm text-white/60">{desc}</p>
             </figcaption>
           </figure>
         ))}
       </div>
-      <p className="mt-6 text-sm text-white/40">
-        Zdjęcia realizacji dodamy po sesji na placu.
-      </p>
     </section>
   )
 }
@@ -230,13 +240,21 @@ function Contact() {
             Powiedz, co trzeba podnieść i gdzie — dostaniesz konkretną wycenę i
             termin. Obsługujemy Lublin i cały region.
           </p>
-          <a
-            href={PHONE_HREF}
-            className="mt-8 inline-flex items-center gap-3 rounded-sm bg-hazard px-7 py-4 font-head text-2xl font-bold tracking-wide text-ink transition hover:bg-hazardDark"
-          >
-            <CraneMark className="h-7 w-7" />
-            {PHONE}
-          </a>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <a
+              href={PHONE_HREF}
+              className="inline-flex items-center gap-3 rounded-sm bg-hazard px-7 py-4 font-head text-2xl font-bold tracking-wide text-ink transition hover:bg-hazardDark"
+            >
+              <CraneMark className="h-7 w-7" />
+              {PHONE}
+            </a>
+            <a
+              href={PHONE2_HREF}
+              className="inline-flex items-center gap-3 rounded-sm border border-hazard px-7 py-4 font-head text-2xl font-bold tracking-wide text-hazard transition hover:bg-hazard hover:text-ink"
+            >
+              {PHONE2}
+            </a>
+          </div>
         </div>
         <div className="space-y-6 self-center">
           <div className="border-l-4 border-hazard pl-5">
@@ -252,6 +270,32 @@ function Contact() {
             <p className="mt-1 text-lg">Lublin i województwo lubelskie</p>
           </div>
         </div>
+      </div>
+    </section>
+  )
+}
+
+function MapSection() {
+  const src =
+    'https://www.google.com/maps?q=' +
+    encodeURIComponent('Babik Dźwigi, Ignacego Czumy 13/1, 20-153 Lublin') +
+    '&z=15&output=embed'
+  return (
+    <section id="mapa" aria-label="Mapa dojazdu">
+      <div className="mx-auto max-w-6xl px-5 pb-8 pt-20 md:pt-28">
+        <SectionHead kicker="Znajdziesz nas" title="Baza w Lublinie" />
+        <p className="mt-4 text-white/60">{ADDRESS}</p>
+      </div>
+      <div className="relative border-y-2 border-hazard">
+        <iframe
+          title="Lokalizacja Babik Dźwigi na mapie Google"
+          src={src}
+          className="h-[420px] w-full grayscale-[0.2]"
+          style={{ border: 0 }}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+        />
       </div>
     </section>
   )
@@ -282,6 +326,7 @@ function Home() {
         <Why />
         <Gallery />
         <Contact />
+        <MapSection />
       </main>
       <Footer />
     </div>
